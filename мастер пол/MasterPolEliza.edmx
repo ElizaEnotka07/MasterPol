@@ -1,0 +1,395 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="Хранилище MasterPolModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Materials">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" Nullable="false" />
+          <Property Name="type_material" Type="int" Nullable="false" />
+          <Property Name="cost" Type="decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="quantity_in_stock" Type="int" Nullable="false" />
+          <Property Name="name" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="partners">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="type_partner" Type="char" MaxLength="4" Nullable="false" />
+          <Property Name="partner_name" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="director" Type="varchar" MaxLength="200" Nullable="false" />
+          <Property Name="email" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="phone" Type="nchar" MaxLength="20" Nullable="false" />
+          <Property Name="legal_address_of_the_partner" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="INN" Type="char" MaxLength="15" Nullable="false" />
+          <Property Name="rating" Type="int" Nullable="false" />
+          <Property Name="discount_percentage_for_partner" Type="int" Nullable="false" />
+          <Property Name="logo" Type="nvarchar" MaxLength="50" />
+          <Property Name="sales_adresses" Type="nvarchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="Product">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="type_products" Type="int" Nullable="false" />
+          <Property Name="name_production" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="art" Type="int" Nullable="false" />
+          <Property Name="minimum_cost_for_partner" Type="numeric" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MaterialID" Type="int" />
+        </EntityType>
+        <EntityType Name="production">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ProductID" Type="int" Nullable="false" />
+          <Property Name="partner_name" Type="int" Nullable="false" />
+          <Property Name="product_quantity" Type="int" Nullable="false" />
+          <Property Name="date_of_sales" Type="date" Nullable="false" />
+          <Property Name="art" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="type_of_material">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="type_material" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="material_defect_percentage" Type="decimal" Precision="18" Scale="2" />
+        </EntityType>
+        <EntityType Name="type_of_products">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="type_products" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="product_type_coefficient" Type="numeric" Precision="18" Scale="2" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_Materials_type_of_material">
+          <End Role="type_of_material" Type="Self.type_of_material" Multiplicity="1" />
+          <End Role="Materials" Type="Self.Materials" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="type_of_material">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Materials">
+              <PropertyRef Name="type_material" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Product_Materials">
+          <End Role="Materials" Type="Self.Materials" Multiplicity="0..1" />
+          <End Role="Product" Type="Self.Product" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Materials">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Product">
+              <PropertyRef Name="MaterialID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_production_partners1">
+          <End Role="partners" Type="Self.partners" Multiplicity="1" />
+          <End Role="production" Type="Self.production" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="partners">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="production">
+              <PropertyRef Name="partner_name" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_production_type_of_products">
+          <End Role="type_of_products" Type="Self.type_of_products" Multiplicity="1" />
+          <End Role="Product" Type="Self.Product" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="type_of_products">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Product">
+              <PropertyRef Name="type_products" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="Хранилище MasterPolModelContainer">
+          <EntitySet Name="Materials" EntityType="Self.Materials" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="partners" EntityType="Self.partners" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Product" EntityType="Self.Product" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="production" EntityType="Self.production" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="type_of_material" EntityType="Self.type_of_material" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="type_of_products" EntityType="Self.type_of_products" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_Materials_type_of_material" Association="Self.FK_Materials_type_of_material">
+            <End Role="type_of_material" EntitySet="type_of_material" />
+            <End Role="Materials" EntitySet="Materials" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Product_Materials" Association="Self.FK_Product_Materials">
+            <End Role="Materials" EntitySet="Materials" />
+            <End Role="Product" EntitySet="Product" />
+          </AssociationSet>
+          <AssociationSet Name="FK_production_partners1" Association="Self.FK_production_partners1">
+            <End Role="partners" EntitySet="partners" />
+            <End Role="production" EntitySet="production" />
+          </AssociationSet>
+          <AssociationSet Name="FK_production_type_of_products" Association="Self.FK_production_type_of_products">
+            <End Role="type_of_products" EntitySet="type_of_products" />
+            <End Role="Product" EntitySet="Product" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="MasterPolModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Materials">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" />
+          <Property Name="type_material" Type="Int32" Nullable="false" />
+          <Property Name="cost" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="quantity_in_stock" Type="Int32" Nullable="false" />
+          <Property Name="name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="type_of_material" Relationship="Self.FK_Materials_type_of_material" FromRole="Materials" ToRole="type_of_material" />
+          <NavigationProperty Name="Product" Relationship="Self.FK_Product_Materials" FromRole="Materials" ToRole="Product" />
+        </EntityType>
+        <EntityType Name="partners">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="type_partner" Type="String" MaxLength="4" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="partner_name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="director" Type="String" MaxLength="200" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="email" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="phone" Type="String" MaxLength="20" FixedLength="true" Unicode="true" Nullable="false" />
+          <Property Name="legal_address_of_the_partner" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="INN" Type="String" MaxLength="15" FixedLength="true" Unicode="false" Nullable="false" />
+          <Property Name="rating" Type="Int32" Nullable="false" />
+          <Property Name="discount_percentage_for_partner" Type="Int32" Nullable="false" />
+          <Property Name="logo" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="sales_adresses" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="production" Relationship="Self.FK_production_partners1" FromRole="partners" ToRole="production" />
+        </EntityType>
+        <EntityType Name="Product">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="type_products" Type="Int32" Nullable="false" />
+          <Property Name="name_production" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="art" Type="Int32" Nullable="false" />
+          <Property Name="minimum_cost_for_partner" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <Property Name="MaterialID" Type="Int32" />
+          <NavigationProperty Name="Materials" Relationship="Self.FK_Product_Materials" FromRole="Product" ToRole="Materials" />
+          <NavigationProperty Name="type_of_products" Relationship="Self.FK_production_type_of_products" FromRole="Product" ToRole="type_of_products" />
+        </EntityType>
+        <EntityType Name="production">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ProductID" Type="Int32" Nullable="false" />
+          <Property Name="partner_name" Type="Int32" Nullable="false" />
+          <Property Name="product_quantity" Type="Int32" Nullable="false" />
+          <Property Name="date_of_sales" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="art" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="partners" Relationship="Self.FK_production_partners1" FromRole="production" ToRole="partners" />
+        </EntityType>
+        <EntityType Name="type_of_material">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="type_material" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="material_defect_percentage" Type="Decimal" Precision="18" Scale="2" />
+          <NavigationProperty Name="Materials" Relationship="Self.FK_Materials_type_of_material" FromRole="type_of_material" ToRole="Materials" />
+        </EntityType>
+        <EntityType Name="type_of_products">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="type_products" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="product_type_coefficient" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+          <NavigationProperty Name="Product" Relationship="Self.FK_production_type_of_products" FromRole="type_of_products" ToRole="Product" />
+        </EntityType>
+        <Association Name="FK_Materials_type_of_material">
+          <End Role="type_of_material" Type="Self.type_of_material" Multiplicity="1" />
+          <End Role="Materials" Type="Self.Materials" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="type_of_material">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Materials">
+              <PropertyRef Name="type_material" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Product_Materials">
+          <End Role="Materials" Type="Self.Materials" Multiplicity="0..1" />
+          <End Role="Product" Type="Self.Product" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Materials">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Product">
+              <PropertyRef Name="MaterialID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_production_partners1">
+          <End Role="partners" Type="Self.partners" Multiplicity="1" />
+          <End Role="production" Type="Self.production" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="partners">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="production">
+              <PropertyRef Name="partner_name" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_production_type_of_products">
+          <End Role="type_of_products" Type="Self.type_of_products" Multiplicity="1" />
+          <End Role="Product" Type="Self.Product" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="type_of_products">
+              <PropertyRef Name="ID" />
+            </Principal>
+            <Dependent Role="Product">
+              <PropertyRef Name="type_products" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="MasterPolEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Materials" EntityType="Self.Materials" />
+          <EntitySet Name="partners" EntityType="Self.partners" />
+          <EntitySet Name="Product" EntityType="Self.Product" />
+          <EntitySet Name="production" EntityType="Self.production" />
+          <EntitySet Name="type_of_material" EntityType="Self.type_of_material" />
+          <EntitySet Name="type_of_products" EntityType="Self.type_of_products" />
+          <AssociationSet Name="FK_Materials_type_of_material" Association="Self.FK_Materials_type_of_material">
+            <End Role="type_of_material" EntitySet="type_of_material" />
+            <End Role="Materials" EntitySet="Materials" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Product_Materials" Association="Self.FK_Product_Materials">
+            <End Role="Materials" EntitySet="Materials" />
+            <End Role="Product" EntitySet="Product" />
+          </AssociationSet>
+          <AssociationSet Name="FK_production_partners1" Association="Self.FK_production_partners1">
+            <End Role="partners" EntitySet="partners" />
+            <End Role="production" EntitySet="production" />
+          </AssociationSet>
+          <AssociationSet Name="FK_production_type_of_products" Association="Self.FK_production_type_of_products">
+            <End Role="type_of_products" EntitySet="type_of_products" />
+            <End Role="Product" EntitySet="Product" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="Хранилище MasterPolModelContainer" CdmEntityContainer="MasterPolEntities">
+          <EntitySetMapping Name="Materials">
+            <EntityTypeMapping TypeName="MasterPolModel.Materials">
+              <MappingFragment StoreEntitySet="Materials">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="type_material" ColumnName="type_material" />
+                <ScalarProperty Name="cost" ColumnName="cost" />
+                <ScalarProperty Name="quantity_in_stock" ColumnName="quantity_in_stock" />
+                <ScalarProperty Name="name" ColumnName="name" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="partners">
+            <EntityTypeMapping TypeName="MasterPolModel.partners">
+              <MappingFragment StoreEntitySet="partners">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="type_partner" ColumnName="type_partner" />
+                <ScalarProperty Name="partner_name" ColumnName="partner_name" />
+                <ScalarProperty Name="director" ColumnName="director" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="phone" ColumnName="phone" />
+                <ScalarProperty Name="legal_address_of_the_partner" ColumnName="legal_address_of_the_partner" />
+                <ScalarProperty Name="INN" ColumnName="INN" />
+                <ScalarProperty Name="rating" ColumnName="rating" />
+                <ScalarProperty Name="discount_percentage_for_partner" ColumnName="discount_percentage_for_partner" />
+                <ScalarProperty Name="logo" ColumnName="logo" />
+                <ScalarProperty Name="sales_adresses" ColumnName="sales_adresses" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Product">
+            <EntityTypeMapping TypeName="MasterPolModel.Product">
+              <MappingFragment StoreEntitySet="Product">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="type_products" ColumnName="type_products" />
+                <ScalarProperty Name="name_production" ColumnName="name_production" />
+                <ScalarProperty Name="art" ColumnName="art" />
+                <ScalarProperty Name="minimum_cost_for_partner" ColumnName="minimum_cost_for_partner" />
+                <ScalarProperty Name="MaterialID" ColumnName="MaterialID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="production">
+            <EntityTypeMapping TypeName="MasterPolModel.production">
+              <MappingFragment StoreEntitySet="production">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="ProductID" ColumnName="ProductID" />
+                <ScalarProperty Name="partner_name" ColumnName="partner_name" />
+                <ScalarProperty Name="product_quantity" ColumnName="product_quantity" />
+                <ScalarProperty Name="date_of_sales" ColumnName="date_of_sales" />
+                <ScalarProperty Name="art" ColumnName="art" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="type_of_material">
+            <EntityTypeMapping TypeName="MasterPolModel.type_of_material">
+              <MappingFragment StoreEntitySet="type_of_material">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="type_material" ColumnName="type_material" />
+                <ScalarProperty Name="material_defect_percentage" ColumnName="material_defect_percentage" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="type_of_products">
+            <EntityTypeMapping TypeName="MasterPolModel.type_of_products">
+              <MappingFragment StoreEntitySet="type_of_products">
+                <ScalarProperty Name="ID" ColumnName="ID" />
+                <ScalarProperty Name="type_products" ColumnName="type_products" />
+                <ScalarProperty Name="product_type_coefficient" ColumnName="product_type_coefficient" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Нет" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
